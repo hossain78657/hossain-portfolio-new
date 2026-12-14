@@ -1,0 +1,76 @@
+
+@import "tailwindcss";
+
+:root {
+  --background: #080808;
+  --foreground: #ffffff;
+  --surface: #111111;
+  --muted: #a1a1aa;
+  --gold: #D4AF37;
+}
+
+:root.light {
+  --background: #ffffff;
+  --foreground: #171717;
+  --surface: #f5f5f5;
+  --muted: #666666;
+}
+
+* {
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+button, a {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--gold);
+  color: #080808;
+}
+
+.gold-text {
+  color: var(--gold);
+}
+
+.gold-button {
+  background: var(--gold);
+  color: #080808;
+  transition: all 0.3s ease;
+}
+
+.gold-button:hover {
+  filter: brightness(1.12);
+  transform: translateY(-3px);
+}
+
+.section-padding {
+  padding: 100px 20px;
+}
+
+.glass-card {
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 18px;
+  transition: all 0.3s ease;
+}
+
+.glass-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-5px);
+}
+
+@media (max-width: 768px) {
+  .section-padding {
+    padding: 70px 18px;
+  }
+}
