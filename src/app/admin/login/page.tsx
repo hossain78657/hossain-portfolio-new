@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { LockKeyhole, Mail, ArrowRight } from "lucide-react";
@@ -14,24 +14,40 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     setLoading(true);
     setError("");
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    try {
+      const { data, error: loginError } =
+        await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
 
-    if (error) {
-      setError("Invalid email or password.");
+      if (loginError) {
+        setError(loginError.message);
+        return;
+      }
+
+      if (!data.user) {
+        setError("Login failed. Please try again.");
+        return;
+      }
+
+      router.replace("/admin");
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
       setLoading(false);
-      return;
     }
-
-    router.push("/admin");
-    router.refresh();
   };
 
   return (
@@ -56,14 +72,16 @@ export default function AdminLogin() {
             <label className="mb-2 block text-sm text-gray-300">
               Email Address
             </label>
+
             <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-black px-4">
               <Mail className="h-5 w-5 text-[#D4AF37]" />
+
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@example.com"
+                placeholder="Enter your admin email"
                 className="w-full bg-transparent py-4 text-white outline-none placeholder:text-gray-600"
               />
             </div>
@@ -73,8 +91,10 @@ export default function AdminLogin() {
             <label className="mb-2 block text-sm text-gray-300">
               Password
             </label>
+
             <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-black px-4">
               <LockKeyhole className="h-5 w-5 text-[#D4AF37]" />
+
               <input
                 type="password"
                 required
@@ -87,7 +107,7 @@ export default function AdminLogin() {
           </div>
 
           {error && (
-            <p className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
+            <p className="break-words rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
               {error}
             </p>
           )}
@@ -109,3 +129,4 @@ export default function AdminLogin() {
     </main>
   );
 }
+

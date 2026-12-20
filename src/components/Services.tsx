@@ -1,5 +1,7 @@
+
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Globe,
@@ -8,48 +10,62 @@ import {
   Database,
   Palette,
   Wrench,
+  BriefcaseBusiness,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { supabase } from "@/lib/supabase";
 
-const services = [
-  {
-    icon: Globe,
-    title: "Web Development",
-    description:
-      "Modern, responsive and professional websites built for your business.",
-  },
-  {
-    icon: Code2,
-    title: "Frontend Development",
-    description:
-      "Interactive user interfaces using React, Next.js and TypeScript.",
-  },
-  {
-    icon: Database,
-    title: "Backend Development",
-    description:
-      "Database integration and backend features using Supabase.",
-  },
-  {
-    icon: Smartphone,
-    title: "Responsive Design",
-    description:
-      "Websites that work smoothly on mobile, tablet and desktop.",
-  },
-  {
-    icon: Palette,
-    title: "UI Implementation",
-    description:
-      "Clean and attractive interfaces from modern design concepts.",
-  },
-  {
-    icon: Wrench,
-    title: "Website Maintenance",
-    description:
-      "Website updates, improvements and fixing common issues.",
-  },
-];
+type Service = {
+  id: string;
+  title: string;
+  description: string | null;
+  icon: string | null;
+  sort_order: number;
+};
+
+const iconMap: Record<string, LucideIcon> = {
+  Globe,
+  Code2,
+  Smartphone,
+  Database,
+  Palette,
+  Wrench,
+  BriefcaseBusiness,
+};
 
 export default function Services() {
+  const [services, setServices] = useState<Service[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadServices = async () => {
+      const { data, error } = await supabase
+        .from("services")
+        .select("id, title, description, icon, sort_order")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+
+      if (cancelled) return;
+
+      if (error) {
+        console.error("Services loading error:", error.message);
+        setServices([]);
+      } else {
+        setServices(data ?? []);
+      }
+
+      setLoading(false);
+    };
+
+    loadServices();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <section
       id="services"
@@ -77,37 +93,47 @@ export default function Services() {
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {services.map((service, index) => {
-            const Icon = service.icon;
+        {loading ? (
+          <p className="py-10 text-center" style={{ color: "var(--muted)" }}>
+            Loading services...
+          </p>
+        ) : services.length === 0 ? (
+          <p className="py-10 text-center" style={{ color: "var(--muted)" }}>
+            Services will be available soon.
+          </p>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {services.map((service, index) => {
+              const Icon = iconMap[service.icon ?? ""] ?? Globe;
 
-            return (
-              <motion.div
-                key={service.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.08 }}
-                className="glass-card p-8"
-              >
-                <div className="mb-6 inline-flex rounded-xl border border-[var(--gold)]/30 p-4">
-                  <Icon className="gold-text" size={30} />
-                </div>
-
-                <h3 className="mb-4 text-xl font-bold">
-                  {service.title}
-                </h3>
-
-                <p
-                  className="leading-8"
-                  style={{ color: "var(--muted)" }}
+              return (
+                <motion.div
+                  key={service.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.08 }}
+                  className="glass-card p-8"
                 >
-                  {service.description}
-                </p>
-              </motion.div>
-            );
-          })}
-        </div>
+                  <div className="mb-6 inline-flex rounded-xl border border-[var(--gold)]/30 p-4">
+                    <Icon className="gold-text" size={30} />
+                  </div>
+
+                  <h3 className="mb-4 text-xl font-bold">
+                    {service.title}
+                  </h3>
+
+                  <p
+                    className="leading-8"
+                    style={{ color: "var(--muted)" }}
+                  >
+                    {service.description}
+                  </p>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );
